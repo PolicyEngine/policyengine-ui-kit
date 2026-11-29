@@ -502,6 +502,27 @@ export const breakpoints = {
   "2xl": "96rem",
 } as const;
 
+/**
+ * Page-level stacking order. Every kit layer that draws over the page takes
+ * its z-index from this scale, so the sticky header and the layers that open
+ * over it agree on one order:
+ *
+ *   - `header`: PolicyEngineShell's sticky header, above page content.
+ *   - `modal`: Sheet and Dialog, panel and dimmed overlay, above the header.
+ *   - `popover`: Popover, DropdownMenu and Select, above modals, so one opened
+ *     inside a Sheet or Dialog shows.
+ *   - `tooltip`: Tooltip and map tooltips, above everything else.
+ *
+ * tokens.css emits these as Tailwind's `--z-index-*` theme variables, so
+ * `z-(--z-index-modal)` and `z-modal` both work in consumer markup.
+ */
+export const zIndex = {
+  header: 1000,
+  modal: 1100,
+  popover: 1200,
+  tooltip: 1300,
+} as const;
+
 // ---------- Re-exports / convenience aggregates ----------
 
 function flatten(sections: CssSection[]): CssDeclarations {
@@ -606,6 +627,7 @@ export const tokens = {
   radius,
   namedSpacing,
   breakpoints,
+  zIndex,
 } as const;
 
 // ---------- Contrast metadata ----------

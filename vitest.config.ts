@@ -15,8 +15,12 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     // *.network.test.ts files read other repositories over the internet, so
     // `bun run test` skips them; `bun run test:network` runs them.
-    exclude: process.env.VITEST_NETWORK
-      ? configDefaults.exclude
-      : [...configDefaults.exclude, '**/*.network.test.ts'],
+    // *.browser.test.tsx files need a real browser and run under
+    // vitest.browser.config.ts (`bun run test:browser`).
+    exclude: [
+      ...configDefaults.exclude,
+      '**/*.browser.test.tsx',
+      ...(process.env.VITEST_NETWORK ? [] : ['**/*.network.test.ts']),
+    ],
   },
 });

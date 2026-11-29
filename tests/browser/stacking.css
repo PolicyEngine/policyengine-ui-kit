@@ -1,0 +1,5 @@
+/* The CSS a consumer compiles: Tailwind, the kit's theme, and utilities
+   for every class the kit's components use. */
+@import "tailwindcss";
+@import "../../src/theme/tokens.css";
+@source "../../src/**/*.{ts,tsx}";

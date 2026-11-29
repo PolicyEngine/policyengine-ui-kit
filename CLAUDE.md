@@ -7,6 +7,7 @@ PolicyEngine UI kit — CSS-first design tokens, Tailwind CSS v4 theme, shadcn/u
 - Install: `bun install`
 - Build: `bun run build`
 - Test: `bun run test`
+- Browser tests (stacking, hit-testing): `bun run test:browser`; first run needs `bunx playwright install --only-shell chromium`
 - Type check: `bun run typecheck`
 - Demo: `bun run dev:demo`
 
@@ -35,5 +36,6 @@ Consumers import: `@import "@policyengine/ui-kit/theme.css";`
 - Use `cn()` from `src/utils/cn.ts` for class merging
 - Recharts charts use CSS vars directly: `fill="var(--chart-1)"`
 - Never hardcode hex colors in component code
+- Take a page-level z-index from the theme's scale (`zIndex` in `src/theme/tokens.ts`: `z-(--z-index-modal)`, `z-(--z-index-popover)`, `z-(--z-index-tooltip)`), never a bare number like `z-50`
 - Sentence case for all UI text
 - Every component accepts `className` and `styles` props

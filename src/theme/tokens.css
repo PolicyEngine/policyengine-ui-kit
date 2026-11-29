@@ -344,6 +344,12 @@
   --breakpoint-lg: 75rem;
   --breakpoint-xl: 88rem;
   --breakpoint-2xl: 96rem;
+
+  /* Stacking order: the header, then modals, popovers and tooltips over it */
+  --z-index-header: 1000;
+  --z-index-modal: 1100;
+  --z-index-popover: 1200;
+  --z-index-tooltip: 1300;
 }
 
 /* --- Base styles --- */

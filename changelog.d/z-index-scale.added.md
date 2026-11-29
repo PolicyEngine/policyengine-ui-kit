@@ -1,0 +1,1 @@
+Add a z-index scale: `zIndex` (`header`, `modal`, `popover`, `tooltip`) in `@policyengine/ui-kit/tokens`, and the Tailwind theme variables `--z-index-header`, `--z-index-modal`, `--z-index-popover` and `--z-index-tooltip`, which also give the `z-header`, `z-modal`, `z-popover` and `z-tooltip` utilities.

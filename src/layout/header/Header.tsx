@@ -1,4 +1,5 @@
 import { forwardRef, useState } from 'react';
+import { zIndex } from '../../theme/tokens';
 import { cn } from '../../utils/cn';
 import { HeaderContent } from './HeaderContent';
 
@@ -108,7 +109,9 @@ export const Header = forwardRef<HTMLDivElement, HeaderProps>(
           borderBottom: '0.5px solid var(--color-teal-700)',
           boxShadow:
             '0px 2px 4px -1px rgba(0, 0, 0, 0.06), 0px 4px 6px -1px rgba(0, 0, 0, 0.1)',
-          zIndex: 1000,
+          // The theme variable, so the header and the layers that open over it
+          // share one scale; the fallback covers a page without the theme.
+          zIndex: `var(--z-index-header, ${zIndex.header})`,
           fontFamily: 'var(--font-sans)',
           width: '100%',
           boxSizing: 'border-box',

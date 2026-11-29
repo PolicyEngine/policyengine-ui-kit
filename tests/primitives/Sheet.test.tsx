@@ -40,7 +40,9 @@ describe('SheetContent', () => {
       </Sheet>,
     );
 
-    expect(overlay()).toHaveClass('fixed', 'inset-0', 'z-50', 'bg-black/50');
+    // Both layers take the modal rung of the theme's z-index scale.
+    expect(overlay()).toHaveClass('fixed', 'inset-0', 'z-(--z-index-modal)', 'bg-black/50');
+    expect(screen.getByRole('dialog')).toHaveClass('z-(--z-index-modal)');
     expect(overlay().getAttribute('style') ?? '').not.toMatch(/z-index/);
   });
 });
