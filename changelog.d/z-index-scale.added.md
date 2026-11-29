@@ -1,0 +1,1 @@
+Add a z-index scale: `zIndex` (`header: 1000`, `overlay: 1100`), exported from the package root (`import { zIndex } from '@policyengine/ui-kit'`), and the Tailwind theme variables `--z-index-header` and `--z-index-overlay`, which also give the `z-header` and `z-overlay` utilities.

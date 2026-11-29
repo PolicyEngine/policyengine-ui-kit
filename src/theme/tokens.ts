@@ -502,6 +502,29 @@ export const breakpoints = {
   "2xl": "96rem",
 } as const;
 
+/**
+ * Page-level stacking order. Every kit layer that draws over the page takes
+ * its z-index from this scale:
+ *
+ *   - `header`: PolicyEngineShell's sticky header, above page content.
+ *   - `overlay`: every layer that opens over the page, above the header:
+ *     Sheet and Dialog (panel and dimmed backdrop), Popover, DropdownMenu,
+ *     Select, Tooltip and map tooltips.
+ *
+ * The overlays share one layer on purpose. Each opens in its own portal at the
+ * end of <body>, so at an equal z-index the one opened last paints on top:
+ * a Select opened inside a Dialog shows over the Dialog, and a Dialog opened
+ * from a Popover shows over the Popover. Separate layers would break one of
+ * those two cases.
+ *
+ * tokens.css emits these as Tailwind's `--z-index-*` theme variables, so
+ * `z-(--z-index-overlay)` and `z-overlay` both work in consumer markup.
+ */
+export const zIndex = {
+  header: 1000,
+  overlay: 1100,
+} as const;
+
 // ---------- Re-exports / convenience aggregates ----------
 
 function flatten(sections: CssSection[]): CssDeclarations {
@@ -606,6 +629,7 @@ export const tokens = {
   radius,
   namedSpacing,
   breakpoints,
+  zIndex,
 } as const;
 
 // ---------- Contrast metadata ----------

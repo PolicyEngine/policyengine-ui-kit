@@ -167,7 +167,7 @@ export function HexagonalMap({
       {/* Tooltip */}
       {tooltipInfo && (
         <div
-          className="fixed z-50 pointer-events-none"
+          className="fixed z-(--z-index-overlay) pointer-events-none"
           style={{
             left: tooltipInfo.x + 12,
             top: tooltipInfo.y - 8,

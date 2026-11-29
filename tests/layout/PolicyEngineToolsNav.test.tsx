@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Header } from '../../src/layout/header';
 import { PolicyEngineHeader } from '../../src/layout/PolicyEngineHeader';
 import { PolicyEngineShell } from '../../src/layout/PolicyEngineShell';
+import { zIndex } from '../../src/theme/tokens';
 
 /** A client-side link: marks what it renders so tests can tell it apart. */
 function ClientLink({
@@ -265,14 +266,16 @@ describe('PolicyEngineHeader Tools menu', () => {
   it('scrolls the mobile links under a fixed title, above the sticky header', async () => {
     render(<PolicyEngineHeader country="us" />);
 
-    const headerZ = Number(
-      document.querySelector<HTMLElement>('div[style*="position: sticky"]')!.style.zIndex,
-    );
-    expect(headerZ).toBe(1000);
+    // The header and the menu take their layers from the theme's z-index
+    // scale, the menu's above the header's. jsdom has no CSS, so this checks
+    // the wiring; tests/browser/ checks what a browser paints on top.
+    const header = document.querySelector<HTMLElement>('div[style*="position: sticky"]')!;
+    expect(header.style.zIndex).toBe(`var(--z-index-header, ${zIndex.header})`);
     const menu = await openMobileMenu();
-    expect(Number(menu.style.zIndex)).toBeGreaterThan(headerZ);
     const overlay = document.querySelector<HTMLElement>('[data-slot="sheet-overlay"]')!;
-    expect(Number(overlay.style.zIndex)).toBeGreaterThan(headerZ);
+    expect(menu).toHaveClass('z-(--z-index-overlay)');
+    expect(overlay).toHaveClass('z-(--z-index-overlay)');
+    expect(zIndex.overlay).toBeGreaterThan(zIndex.header);
 
     // The sheet itself doesn't scroll; the list under its title does. jsdom
     // has no layout, so this checks the wiring: a column the list fills.
