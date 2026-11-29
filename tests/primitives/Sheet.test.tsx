@@ -40,9 +40,51 @@ describe('SheetContent', () => {
       </Sheet>,
     );
 
-    // Both layers take the modal rung of the theme's z-index scale.
-    expect(overlay()).toHaveClass('fixed', 'inset-0', 'z-(--z-index-modal)', 'bg-black/50');
-    expect(screen.getByRole('dialog')).toHaveClass('z-(--z-index-modal)');
+    // Both layers take the overlay layer of the theme's z-index scale.
+    expect(overlay()).toHaveClass('fixed', 'inset-0', 'z-(--z-index-overlay)', 'bg-black/50');
+    expect(screen.getByRole('dialog')).toHaveClass('z-(--z-index-overlay)');
     expect(overlay().getAttribute('style') ?? '').not.toMatch(/z-index/);
+  });
+
+  // jsdom computes inline styles only; tests/browser/ covers z-index classes.
+  it('moves its overlay with a z-index set on the sheet, so the sheet stays on top', () => {
+    render(
+      <Sheet open>
+        <SheetContent style={{ zIndex: 1001 }}>
+          <SheetTitle>Title</SheetTitle>
+          <SheetDescription>Description</SheetDescription>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    expect(overlay().style.zIndex).toBe('1001');
+  });
+
+  it('keeps a z-index class set on the overlay itself', () => {
+    render(
+      <Sheet open>
+        <SheetContent overlayClassName="md:z-[5]" style={{ zIndex: 1001 }}>
+          <SheetTitle>Title</SheetTitle>
+          <SheetDescription>Description</SheetDescription>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    expect(overlay()).toHaveClass('md:z-[5]');
+    expect(overlay().style.zIndex).toBe('');
+  });
+
+  it('still hands the sheet element to a ref', () => {
+    let node: HTMLDivElement | null = null;
+    render(
+      <Sheet open>
+        <SheetContent ref={(el) => void (node = el)}>
+          <SheetTitle>Title</SheetTitle>
+          <SheetDescription>Description</SheetDescription>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    expect(node).toBe(screen.getByRole('dialog'));
   });
 });

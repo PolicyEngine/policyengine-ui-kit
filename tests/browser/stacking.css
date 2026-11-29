@@ -1,5 +1,9 @@
-/* The CSS a consumer compiles: Tailwind, the kit's theme, and utilities
-   for every class the kit's components use. */
-@import "tailwindcss";
+/* The CSS a consumer compiles. Tailwind's own source detection is off, so
+   the kit's utilities come only from theme.css's scan of the built dist/
+   (run `bun run build` first), as they do in a consumer's build. The second
+   @source scans this folder for the tests' own markup, as a consumer's scan
+   covers theirs. Keep kit class names out of these tests, or they would
+   supply the utilities themselves. */
+@import "tailwindcss" source(none);
 @import "../../src/theme/tokens.css";
-@source "../../src/**/*.{ts,tsx}";
+@source "./";

@@ -70,7 +70,7 @@ export function HeaderMobileMenu({
         <SheetContent
           side="right"
           className="w-[300px]"
-          // The Sheet draws at the modal layer of the theme's z-index scale,
+          // The Sheet draws at the overlay layer of the theme's z-index scale,
           // above the sticky header, so the header can't cover its title and
           // close button or stay undimmed.
           style={{ backgroundColor: 'var(--color-teal-600)' }}

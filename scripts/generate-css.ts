@@ -231,7 +231,7 @@ function brandPaletteBlock(): string {
     declarations.push(`--breakpoint-${name}: ${value};`);
   }
   declarations.push("");
-  declarations.push("/* Stacking order: the header, then modals, popovers and tooltips over it */");
+  declarations.push("/* Stacking order: the sticky header, then every overlay over it */");
   for (const [name, value] of Object.entries(zIndex)) {
     declarations.push(`--z-index-${name}: ${value};`);
   }

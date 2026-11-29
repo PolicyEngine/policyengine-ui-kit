@@ -273,9 +273,9 @@ describe('PolicyEngineHeader Tools menu', () => {
     expect(header.style.zIndex).toBe(`var(--z-index-header, ${zIndex.header})`);
     const menu = await openMobileMenu();
     const overlay = document.querySelector<HTMLElement>('[data-slot="sheet-overlay"]')!;
-    expect(menu).toHaveClass('z-(--z-index-modal)');
-    expect(overlay).toHaveClass('z-(--z-index-modal)');
-    expect(zIndex.modal).toBeGreaterThan(zIndex.header);
+    expect(menu).toHaveClass('z-(--z-index-overlay)');
+    expect(overlay).toHaveClass('z-(--z-index-overlay)');
+    expect(zIndex.overlay).toBeGreaterThan(zIndex.header);
 
     // The sheet itself doesn't scroll; the list under its title does. jsdom
     // has no layout, so this checks the wiring: a column the list fills.

@@ -1,11 +1,12 @@
 /**
  * Stacking order of the kit's layers next to PolicyEngineShell's sticky
- * header, measured in a real browser with the kit's compiled CSS.
+ * header, measured in a real browser with the CSS a consumer compiles from
+ * the built package (see stacking.css; run `bun run build` first).
  *
- * Each test opens a layer where it overlaps the header and asks the browser
- * which element is painted on top there. These tests fail if a layer's
- * z-index puts it under the header, as Tailwind's z-50 did under the
- * header's 1000.
+ * Each test opens a layer where it overlaps the header, or another layer,
+ * and asks the browser which element is painted on top there. These tests
+ * fail if a layer's z-index puts it under the header, as Tailwind's z-50 did
+ * under the header's 1000, or under a layer it should cover.
  */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -45,6 +46,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '../../src/primitives/Tooltip';
+import { HexagonalMap } from '../../src/visualization/HexagonalMap';
 
 type Point = { x: number; y: number };
 
@@ -83,6 +85,15 @@ function expectOnTop(el: Element, at: Point = centre(el)) {
   expect(
     hit !== null && el.contains(hit),
     `${describeEl(el)} should be on top at (${at.x}, ${at.y}), but ${describeEl(hit)} is`,
+  ).toBe(true);
+}
+
+/** Expect an element matching `selector`, or inside one, on top at a point. */
+function expectPaintedWithin(at: Point, selector: string) {
+  const hit = paintedAt(at);
+  expect(
+    hit !== null && hit.closest(selector) !== null,
+    `${selector} should be on top at (${at.x}, ${at.y}), but ${describeEl(hit)} is`,
   ).toBe(true);
 }
 
@@ -125,14 +136,19 @@ async function settle() {
   await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
 }
 
-/** Render `ui` at the top of the page, right under the shell's header. */
-function renderInShell(ui: ReactNode) {
-  return render(
+function inShell(ui: ReactNode) {
+  return (
     <PolicyEngineShell>
       <div style={{ padding: '4px 16px' }}>{ui}</div>
       <p>Page content</p>
-    </PolicyEngineShell>,
+    </PolicyEngineShell>
   );
+}
+
+/** Render `ui` at the top of the page, right under the shell's header. */
+function renderInShell(ui: ReactNode) {
+  const result = render(inShell(ui));
+  return { ...result, rerender: (next: ReactNode) => result.rerender(inShell(next)) };
 }
 
 beforeAll(async () => {
@@ -184,8 +200,7 @@ describe("the shell's mobile menu", () => {
 
   it('dims the header with its overlay', async () => {
     await openMenu();
-    const hit = paintedAt(headerLeftEdge());
-    expect(hit?.closest('[data-slot="sheet-overlay"]'), describeEl(hit)).not.toBeNull();
+    expectPaintedWithin(headerLeftEdge(), '[data-slot="sheet-overlay"]');
   });
 });
 
@@ -219,11 +234,10 @@ describe('a kit Sheet opened beside the shell', () => {
         </Sheet>,
       );
       await settle();
-      const hit = paintedAt(headerLeftEdge());
-      expect(
-        hit?.closest('[data-slot="sheet-content"], [data-slot="sheet-overlay"]'),
-        describeEl(hit),
-      ).not.toBeNull();
+      expectPaintedWithin(
+        headerLeftEdge(),
+        '[data-slot="sheet-content"], [data-slot="sheet-overlay"]',
+      );
     },
   );
 });
@@ -239,9 +253,59 @@ describe('a kit Dialog opened beside the shell', () => {
       </Dialog>,
     );
     await settle();
-    const hit = paintedAt(centre(header()));
-    expect(hit?.closest('[data-slot="dialog-overlay"]'), describeEl(hit)).not.toBeNull();
+    expectPaintedWithin(centre(header()), '[data-slot="dialog-overlay"]');
     expectOnTop(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
+  });
+});
+
+describe('a Sheet or Dialog given a z-index of its own', () => {
+  // A site may have lifted a panel over the header itself, before the kit
+  // did, or lowered one. Either way the panel stays above its own backdrop.
+  it('keeps a Dialog lifted by class above its overlay', async () => {
+    renderInShell(
+      <Dialog open>
+        <DialogContent className="z-[1001]">
+          <DialogTitle>Share</DialogTitle>
+          <DialogDescription>Copy a link to this page.</DialogDescription>
+        </DialogContent>
+      </Dialog>,
+    );
+    await settle();
+    const dialog = screen.getByRole('dialog');
+    expect(getComputedStyle(dialog).zIndex).toBe('1001');
+    expectOnTop(dialog);
+    expectOnTop(within(dialog).getByRole('button', { name: 'Close' }));
+    expectPaintedWithin(centre(header()), '[data-slot="dialog-overlay"]');
+  });
+
+  it('keeps a Dialog lowered under the header above its overlay', async () => {
+    renderInShell(
+      <Dialog open>
+        <DialogContent className="z-[60]">
+          <DialogTitle>Share</DialogTitle>
+          <DialogDescription>Copy a link to this page.</DialogDescription>
+        </DialogContent>
+      </Dialog>,
+    );
+    await settle();
+    expectOnTop(screen.getByRole('dialog'));
+  });
+
+  it('keeps a Sheet lifted by style above its overlay', async () => {
+    renderInShell(
+      <Sheet open>
+        <SheetContent side="right" style={{ zIndex: 1001 }}>
+          <SheetTitle>Filters</SheetTitle>
+          <SheetDescription>Choose what the chart shows.</SheetDescription>
+        </SheetContent>
+      </Sheet>,
+    );
+    await settle();
+    const sheet = screen.getByRole('dialog');
+    expectOnTop(sheet);
+    const close = within(sheet).getByRole('button', { name: 'Close' });
+    expectOnTop(close, overlapWithHeader(close));
+    expectPaintedWithin(headerLeftEdge(), '[data-slot="sheet-overlay"]');
   });
 });
 
@@ -278,7 +342,7 @@ describe('kit popups opened just under the header', () => {
     expectOnTop(content, overlapWithHeader(content));
   });
 
-  it('draws a Select listbox above the header', async () => {
+  it('draws a popper Select listbox above the header', async () => {
     renderInShell(
       <Select open defaultValue="2026">
         <SelectTrigger aria-label="Year">
@@ -288,6 +352,29 @@ describe('kit popups opened just under the header', () => {
           <SelectItem value="2025">2025</SelectItem>
           <SelectItem value="2026">2026</SelectItem>
           <SelectItem value="2027">2027</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    await settle();
+    const listbox = screen.getByRole('listbox');
+    expectOnTop(listbox, overlapWithHeader(listbox));
+  });
+
+  it('draws a default (item-aligned) Select listbox above the header', async () => {
+    // Item-aligned lists line the chosen item up with the trigger, so with
+    // the last of seven chosen the list runs up into the header's band.
+    const years = ['2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+    renderInShell(
+      <Select open defaultValue="2026">
+        <SelectTrigger aria-label="Year">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {years.map((year) => (
+            <SelectItem key={year} value={year}>
+              {year}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>,
     );
@@ -311,9 +398,27 @@ describe('kit popups opened just under the header', () => {
     const content = document.querySelector('[data-slot="tooltip-content"]')!;
     expectOnTop(content, overlapWithHeader(content));
   });
+
+  it("draws the hexagonal map's tooltip above the header", async () => {
+    const { container } = renderInShell(
+      <HexagonalMap
+        data={[{ id: 'a', label: 'District A', value: 1, x: 0, y: 0 }]}
+        config={{ showLabels: false }}
+      />,
+    );
+    // The tooltip opens 8px above the pointer, here just under the header.
+    const headerBottom = header().getBoundingClientRect().bottom;
+    fireEvent.mouseEnter(container.querySelector('polygon')!, {
+      clientX: 100,
+      clientY: headerBottom + 2,
+    });
+    await settle();
+    const tooltip = screen.getByText(/District A/);
+    expectOnTop(tooltip, overlapWithHeader(tooltip));
+  });
 });
 
-describe('kit popups opened inside a Sheet or Dialog', () => {
+describe('kit layers opened over one another', () => {
   it('draws a Popover above the Dialog it opens from', async () => {
     renderInShell(
       <Dialog open>
@@ -370,5 +475,34 @@ describe('kit popups opened inside a Sheet or Dialog', () => {
     );
     await settle();
     expectOnTop(document.querySelector('[data-slot="tooltip-content"]')!);
+  });
+
+  it('dims a Popover that stays open under a Dialog opened from it', async () => {
+    // The Popover opens first; the Dialog opens later from inside it.
+    const ui = (dialogOpen: boolean) => (
+      <Popover open>
+        <PopoverTrigger>Share</PopoverTrigger>
+        <PopoverContent>
+          Share options for this chart.
+          <Dialog open={dialogOpen}>
+            <DialogContent>
+              <DialogTitle>Embed</DialogTitle>
+              <DialogDescription>Copy the embed code.</DialogDescription>
+            </DialogContent>
+          </Dialog>
+        </PopoverContent>
+      </Popover>
+    );
+    const { rerender } = renderInShell(ui(false));
+    await settle();
+    const popover = document.querySelector('[data-slot="popover-content"]')!;
+    expectOnTop(popover);
+    rerender(ui(true));
+    await settle();
+    expectPaintedWithin(
+      centre(popover),
+      '[data-slot="dialog-overlay"], [data-slot="dialog-content"]',
+    );
+    expectOnTop(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
   });
 });
