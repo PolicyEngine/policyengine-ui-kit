@@ -8,3 +8,6 @@ bun.lock
 
 # Congressional district source downloads (see data-sources/congressional-districts/README.md)
 data-sources/congressional-districts/work/
+
+# Vitest browser mode saves a screenshot of each failed browser test here
+tests/browser/__screenshots__/
