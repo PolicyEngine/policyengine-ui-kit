@@ -84,7 +84,7 @@ const lightSections: CssSection[] = [
     name: "Chrome",
     declarations: {
       "--border": "#E2E8F0",
-      "--input": "#E2E8F0",
+      "--input": "#64748B",
       "--ring": "#319795",
     },
   },
@@ -244,7 +244,7 @@ const darkSections: CssSection[] = [
       "card).",
     declarations: {
       "--border": "#334155",
-      "--input": "#334155",
+      "--input": "#64748B",
       "--ring": "#38B2AC",
     },
   },
@@ -701,6 +701,20 @@ export const contrastPairs: readonly ContrastPair[] = [
     mode: "light",
   },
   {
+    description: "input on background (light, non-text)",
+    fg: rootColorsLight["--input"],
+    bg: rootColorsLight["--background"],
+    minRatio: 3,
+    mode: "light",
+  },
+  {
+    description: "input on card (light, non-text)",
+    fg: rootColorsLight["--input"],
+    bg: rootColorsLight["--card"],
+    minRatio: 3,
+    mode: "light",
+  },
+  {
     // Default link styling resolves to teal-600. Asserted as small-text AA so
     // links stay legible inside paragraph copy.
     description: "link (teal-600) on background (light)",
@@ -790,6 +804,20 @@ export const contrastPairs: readonly ContrastPair[] = [
     description: "ring on background (dark, non-text)",
     fg: rootColorsDark["--ring"],
     bg: rootColorsDark["--background"],
+    minRatio: 3,
+    mode: "dark",
+  },
+  {
+    description: "input on background (dark, non-text)",
+    fg: rootColorsDark["--input"],
+    bg: rootColorsDark["--background"],
+    minRatio: 3,
+    mode: "dark",
+  },
+  {
+    description: "input on card (dark, non-text)",
+    fg: rootColorsDark["--input"],
+    bg: rootColorsDark["--card"],
     minRatio: 3,
     mode: "dark",
   },
