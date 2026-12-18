@@ -36,6 +36,6 @@ Consumers import: `@import "@policyengine/ui-kit/theme.css";`
 - Use `cn()` from `src/utils/cn.ts` for class merging
 - Recharts charts use CSS vars directly: `fill="var(--chart-1)"`
 - Never hardcode hex colors in component code
-- Take a page-level z-index from the theme's scale (`zIndex` in `src/theme/tokens.ts`): `z-(--z-index-overlay)` for anything that opens over the page, never a bare number like `z-50`
+- Take a page-level z-index from the theme's scale (`zIndex` in `src/theme/tokens.ts`): `OVERLAY_LAYER` from `src/primitives/overlayLayer.ts` for anything that opens over the page. Never use a bare number like `z-50`, or a bare `z-(--z-index-overlay)`, which computes to `auto` on a site without theme.css
 - Sentence case for all UI text
 - Every component accepts `className` and `styles` props

@@ -3,10 +3,17 @@ import { XIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { Button } from './Button';
 import { cn } from '../utils/cn';
-import { useBackdropUnderPanel } from './useBackdropUnderPanel';
+import { OVERLAY_LAYER } from './overlayLayer';
 
-function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+/** Whether the enclosing Dialog is modal; undefined outside a kit Dialog. */
+const DialogModalContext = React.createContext<boolean | undefined>(undefined);
+
+function Dialog({ modal = true, ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  return (
+    <DialogModalContext.Provider value={modal}>
+      <DialogPrimitive.Root data-slot="dialog" modal={modal} {...props} />
+    </DialogModalContext.Provider>
+  );
 }
 
 function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
@@ -29,7 +36,8 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-(--z-index-overlay) bg-black/50',
+        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 bg-black/50',
+        OVERLAY_LAYER,
         className
       )}
       {...props}
@@ -41,37 +49,59 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
-  ref,
+  overlayClassName,
+  overlayStyle,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  /**
+   * Class names for the dimmed overlay behind the dialog. In a modal kit
+   * Dialog the overlay holds the dialog, so a z-index here moves the two
+   * together on the page.
+   */
+  overlayClassName?: string;
+  /** Style overrides for the dimmed overlay behind the dialog. */
+  overlayStyle?: React.CSSProperties;
 }) {
-  // The overlay takes the dialog's z-index, so a dialog lifted or lowered
-  // with a z-index of the consumer's own stays above its overlay.
-  const { panelRef, backdropRef } = useBackdropUnderPanel(ref, false);
-  return (
+  // In a modal kit Dialog the panel renders inside its overlay, so the two
+  // share one stacking context and the panel paints above its own backdrop
+  // whatever z-index it carries (see SheetContent). Outside a modal kit
+  // Dialog the panel stays the overlay's sibling.
+  const nested = React.useContext(DialogModalContext) === true;
+  const panel = (
+    <DialogPrimitive.Content
+      data-slot="dialog-content"
+      className={cn(
+        'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 outline-none sm:max-w-lg',
+        OVERLAY_LAYER,
+        className
+      )}
+      {...props}
+    >
+      {children}
+      {showCloseButton && (
+        <DialogPrimitive.Close
+          data-slot="dialog-close"
+          className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4"
+        >
+          <XIcon />
+          <span className="sr-only">Close</span>
+        </DialogPrimitive.Close>
+      )}
+    </DialogPrimitive.Content>
+  );
+  // The overlay fades over the dialog's 200 ms, so the two leave together.
+  const overlayClasses = cn('duration-200', overlayClassName);
+  return nested ? (
     <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay ref={backdropRef} />
-      <DialogPrimitive.Content
-        ref={panelRef}
-        data-slot="dialog-content"
-        className={cn(
-          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-(--z-index-overlay) grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 outline-none sm:max-w-lg',
-          className
-        )}
-        {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4"
-          >
-            <XIcon />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Content>
+      <DialogOverlay className={overlayClasses} style={overlayStyle}>
+        {panel}
+      </DialogOverlay>
+    </DialogPortal>
+  ) : (
+    <DialogPortal data-slot="dialog-portal">
+      <DialogOverlay className={overlayClasses} style={overlayStyle} />
+      {panel}
     </DialogPortal>
   );
 }

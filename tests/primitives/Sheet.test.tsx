@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { Dialog as RadixDialog } from 'radix-ui';
+import { OVERLAY_LAYER } from '../../src/primitives/overlayLayer';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../../src/primitives/Sheet';
 
 function overlay() {
@@ -40,14 +42,13 @@ describe('SheetContent', () => {
       </Sheet>,
     );
 
-    // Both layers take the overlay layer of the theme's z-index scale.
-    expect(overlay()).toHaveClass('fixed', 'inset-0', 'z-(--z-index-overlay)', 'bg-black/50');
-    expect(screen.getByRole('dialog')).toHaveClass('z-(--z-index-overlay)');
+    // The overlay takes the overlay layer of the theme's z-index scale.
+    expect(overlay()).toHaveClass('fixed', 'inset-0', OVERLAY_LAYER, 'bg-black/50');
     expect(overlay().getAttribute('style') ?? '').not.toMatch(/z-index/);
   });
 
-  // jsdom computes inline styles only; tests/browser/ covers z-index classes.
-  it('moves its overlay with a z-index set on the sheet, so the sheet stays on top', () => {
+  // jsdom has no stacking; tests/browser/ checks what a browser paints on top.
+  it('renders the sheet inside its overlay, so the sheet stays above it', () => {
     render(
       <Sheet open>
         <SheetContent style={{ zIndex: 1001 }}>
@@ -57,7 +58,36 @@ describe('SheetContent', () => {
       </Sheet>,
     );
 
-    expect(overlay().style.zIndex).toBe('1001');
+    expect(overlay()).toContainElement(screen.getByRole('dialog'));
+    expect(overlay().style.zIndex).toBe('');
+  });
+
+  it('renders a non-modal sheet on its own, with no overlay', () => {
+    render(
+      <Sheet open modal={false}>
+        <SheetContent>
+          <SheetTitle>Title</SheetTitle>
+          <SheetDescription>Description</SheetDescription>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    expect(screen.getByRole('dialog')).toHaveClass(OVERLAY_LAYER);
+    expect(document.querySelector('[data-slot="sheet-overlay"]')).toBeNull();
+  });
+
+  it("keeps the sheet beside its overlay under a root that isn't the kit's", () => {
+    render(
+      <RadixDialog.Root open>
+        <SheetContent>
+          <SheetTitle>Title</SheetTitle>
+          <SheetDescription>Description</SheetDescription>
+        </SheetContent>
+      </RadixDialog.Root>,
+    );
+
+    expect(overlay()).not.toContainElement(screen.getByRole('dialog'));
+    expect(screen.getByRole('dialog')).toHaveClass(OVERLAY_LAYER);
   });
 
   it('keeps a z-index class set on the overlay itself', () => {

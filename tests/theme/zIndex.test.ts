@@ -3,10 +3,20 @@ import * as path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import * as kit from "../../src";
+import { OVERLAY_LAYER } from "../../src/primitives/overlayLayer";
 import { tokens, zIndex } from "../../src/theme";
-import { hasZIndexClass } from "../../src/primitives/useBackdropUnderPanel";
+import { cn } from "../../src/utils/cn";
 
-const TOKENS_CSS = path.resolve(__dirname, "..", "..", "src", "theme", "tokens.css");
+const ROOT = path.resolve(__dirname, "..", "..");
+const TOKENS_CSS = path.join(ROOT, "src", "theme", "tokens.css");
+
+function sourceFiles(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return sourceFiles(full);
+    return /\.tsx?$/.test(entry.name) ? [full] : [];
+  });
+}
 
 describe("z-index scale", () => {
   it("puts the overlays above the header, and the header where pages expect it", () => {
@@ -29,14 +39,23 @@ describe("z-index scale", () => {
   });
 });
 
-describe("hasZIndexClass", () => {
-  it.each(["z-10", "z-[5]", "md:z-[5]", "!z-10", "-z-1", "z-(--layer)", "a z-overlay b"])(
-    "finds %s",
-    (className) => expect(hasZIndexClass(className)).toBe(true),
-  );
+describe("the overlay layer class", () => {
+  it("reads the theme's variable and falls back to the scale's own value", () => {
+    expect(OVERLAY_LAYER).toBe(`z-[var(--z-index-overlay,${zIndex.overlay})]`);
+  });
 
-  it.each([undefined, "", "fixed inset-0", "fuzz-10", "size-4", "bg-black/50"])(
-    "finds none in %s",
-    (className) => expect(hasZIndexClass(className)).toBe(false),
-  );
+  it("gives way to a consumer's z-index class", () => {
+    expect(cn(OVERLAY_LAYER, "z-10")).toBe("z-10");
+  });
+
+  it("is the only way kit source names the overlay layer", () => {
+    // A bare z-(--z-index-overlay) computes to auto on a site without
+    // theme.css, under the header.
+    const offenders = sourceFiles(path.join(ROOT, "src")).filter((file) =>
+      /z-\(--z-index-/.test(
+        fs.readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""),
+      ),
+    );
+    expect(offenders).toEqual([]);
+  });
 });

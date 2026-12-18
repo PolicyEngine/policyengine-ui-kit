@@ -508,17 +508,32 @@ export const breakpoints = {
  *
  *   - `header`: PolicyEngineShell's sticky header, above page content.
  *   - `overlay`: every layer that opens over the page, above the header:
- *     Sheet and Dialog (panel and dimmed backdrop), Popover, DropdownMenu,
- *     Select, Tooltip and map tooltips.
+ *     Sheet and Dialog, Popover, DropdownMenu, Select, Tooltip and the
+ *     hexagonal map's tooltip.
  *
- * The overlays share one layer on purpose. Each opens in its own portal at the
- * end of <body>, so at an equal z-index the one opened last paints on top:
- * a Select opened inside a Dialog shows over the Dialog, and a Dialog opened
- * from a Popover shows over the Popover. Separate layers would break one of
- * those two cases.
+ * The overlays share one layer on purpose. Sheet, Dialog, Popover,
+ * DropdownMenu, Select and Tooltip each open in a portal at the end of
+ * <body>, so among them, at an equal z-index, the one opened last paints on
+ * top: a Select opened inside a Dialog shows over the Dialog, and a Dialog
+ * opened from a Popover shows over the Popover. Separate layers would break
+ * one of those two cases. Two layers that open in the same render paint the
+ * other way round, since React mounts the inner portal first: a Popover open
+ * from a Dialog's first render paints under that Dialog. Layers that render
+ * in place stack inside their parent instead, so the rule doesn't reach
+ * them: the hexagonal map's tooltip renders inside the map, where a portaled
+ * layer opened before it can still cover it, and a DropdownMenu submenu
+ * renders inside its menu.
+ *
+ * A modal Sheet or Dialog renders its panel inside its dimmed overlay. The
+ * panel's own z-index then orders it only against that backdrop, and the
+ * overlay's z-index (`overlayClassName` or `overlayStyle`) places the pair
+ * on the page.
  *
  * tokens.css emits these as Tailwind's `--z-index-*` theme variables, so
- * `z-(--z-index-overlay)` and `z-overlay` both work in consumer markup.
+ * `z-(--z-index-overlay)` and `z-overlay` work in markup on a site that
+ * imports theme.css. Kit components use `z-[var(--z-index-overlay,1100)]`
+ * (src/primitives/overlayLayer.ts), which falls back to the scale's value
+ * on a site without it.
  */
 export const zIndex = {
   header: 1000,

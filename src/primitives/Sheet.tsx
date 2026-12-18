@@ -2,10 +2,17 @@ import * as React from 'react';
 import { XIcon } from 'lucide-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
 import { cn } from '../utils/cn';
-import { hasZIndexClass, useBackdropUnderPanel } from './useBackdropUnderPanel';
+import { OVERLAY_LAYER } from './overlayLayer';
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+/** Whether the enclosing Sheet is modal; undefined outside a kit Sheet. */
+const SheetModalContext = React.createContext<boolean | undefined>(undefined);
+
+function Sheet({ modal = true, ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
+  return (
+    <SheetModalContext.Provider value={modal}>
+      <SheetPrimitive.Root data-slot="sheet" modal={modal} {...props} />
+    </SheetModalContext.Provider>
+  );
 }
 
 function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
@@ -28,7 +35,8 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-(--z-index-overlay) bg-black/50',
+        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 bg-black/50',
+        OVERLAY_LAYER,
         className
       )}
       {...props}
@@ -43,51 +51,67 @@ function SheetContent({
   showCloseButton = true,
   overlayClassName,
   overlayStyle,
-  ref,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: 'top' | 'right' | 'bottom' | 'left';
   showCloseButton?: boolean;
   /**
-   * Class names for the dimmed overlay behind the sheet. Without a z-index
-   * class here or in `overlayStyle`, the overlay takes the sheet's z-index.
+   * Class names for the dimmed overlay behind the sheet. In a modal kit
+   * Sheet the overlay holds the sheet, so a z-index here moves the two
+   * together on the page.
    */
   overlayClassName?: string;
   /** Style overrides for the dimmed overlay behind the sheet. */
   overlayStyle?: React.CSSProperties;
 }) {
-  const { panelRef, backdropRef } = useBackdropUnderPanel(
-    ref,
-    overlayStyle?.zIndex !== undefined || hasZIndexClass(overlayClassName),
+  // In a modal kit Sheet the panel renders inside its overlay, as in Radix's
+  // scrollable-overlay composition. The two then share one stacking context:
+  // the panel paints above its own backdrop whatever z-index it carries,
+  // through media queries, class changes and a reopen mid-exit, and the
+  // overlay's z-index places the pair on the page. A non-modal Sheet has no
+  // overlay (Radix renders none), and outside a kit Sheet the modal setting
+  // is unknown, so there the panel stays the overlay's sibling.
+  const nested = React.useContext(SheetModalContext) === true;
+  const panel = (
+    <SheetPrimitive.Content
+      data-slot="sheet-content"
+      className={cn(
+        'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
+        OVERLAY_LAYER,
+        side === 'right' &&
+          'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
+        side === 'left' &&
+          'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm',
+        side === 'top' &&
+          'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b',
+        side === 'bottom' &&
+          'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t',
+        className
+      )}
+      {...props}
+    >
+      {children}
+      {showCloseButton && (
+        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+          <XIcon className="size-4" />
+          <span className="sr-only">Close</span>
+        </SheetPrimitive.Close>
+      )}
+    </SheetPrimitive.Content>
   );
-  return (
+  // The overlay fades out over the panel's 300 ms slide, so the two leave
+  // together and a sheet reopened mid-exit keeps both.
+  const overlayClasses = cn('data-[state=closed]:duration-300', overlayClassName);
+  return nested ? (
     <SheetPortal>
-      <SheetOverlay ref={backdropRef} className={overlayClassName} style={overlayStyle} />
-      <SheetPrimitive.Content
-        ref={panelRef}
-        data-slot="sheet-content"
-        className={cn(
-          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-(--z-index-overlay) flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
-          side === 'right' &&
-            'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
-          side === 'left' &&
-            'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm',
-          side === 'top' &&
-            'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b',
-          side === 'bottom' &&
-            'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t',
-          className
-        )}
-        {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-            <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
-          </SheetPrimitive.Close>
-        )}
-      </SheetPrimitive.Content>
+      <SheetOverlay className={overlayClasses} style={overlayStyle}>
+        {panel}
+      </SheetOverlay>
+    </SheetPortal>
+  ) : (
+    <SheetPortal>
+      <SheetOverlay className={overlayClasses} style={overlayStyle} />
+      {panel}
     </SheetPortal>
   );
 }
