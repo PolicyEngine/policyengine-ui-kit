@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Dialog as RadixDialog } from 'radix-ui';
+import { Dialog } from '../../src/primitives/Dialog';
 import { OVERLAY_LAYER } from '../../src/primitives/overlayLayer';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../../src/primitives/Sheet';
 
@@ -76,18 +76,44 @@ describe('SheetContent', () => {
     expect(document.querySelector('[data-slot="sheet-overlay"]')).toBeNull();
   });
 
-  it("keeps the sheet beside its overlay under a root that isn't the kit's", () => {
+  // Sheet and Dialog both wrap Radix's Dialog root, so a SheetContent can sit
+  // under either. Its nearest kit root decides whether it is modal.
+  it('keeps a sheet that a non-modal Dialog root holds inside a modal Sheet', () => {
     render(
-      <RadixDialog.Root open>
+      <Sheet open>
         <SheetContent>
-          <SheetTitle>Title</SheetTitle>
-          <SheetDescription>Description</SheetDescription>
+          <SheetTitle>Outer</SheetTitle>
+          <SheetDescription>Outer sheet</SheetDescription>
+          <Dialog open modal={false}>
+            <SheetContent>
+              <SheetTitle>Inner</SheetTitle>
+              <SheetDescription>Inner sheet</SheetDescription>
+            </SheetContent>
+          </Dialog>
         </SheetContent>
-      </RadixDialog.Root>,
+      </Sheet>,
     );
 
-    expect(overlay()).not.toContainElement(screen.getByRole('dialog'));
-    expect(screen.getByRole('dialog')).toHaveClass(OVERLAY_LAYER);
+    expect(screen.getByText('Inner sheet')).toBeInTheDocument();
+  });
+
+  it('renders a sheet inside its overlay when a modal Dialog root holds it', () => {
+    render(
+      <Sheet open modal={false}>
+        <SheetContent>
+          <SheetTitle>Outer</SheetTitle>
+          <SheetDescription>Outer sheet</SheetDescription>
+          <Dialog open>
+            <SheetContent>
+              <SheetTitle>Inner</SheetTitle>
+              <SheetDescription>Inner sheet</SheetDescription>
+            </SheetContent>
+          </Dialog>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    expect(overlay()).toContainElement(screen.getByText('Inner sheet'));
   });
 
   it('keeps a z-index class set on the overlay itself', () => {

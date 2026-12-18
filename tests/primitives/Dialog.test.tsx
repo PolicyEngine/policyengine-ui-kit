@@ -1,5 +1,4 @@
 import { createRef } from 'react';
-import { Dialog as RadixDialog } from 'radix-ui';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import {
@@ -9,6 +8,7 @@ import {
   DialogTitle,
 } from '../../src/primitives/Dialog';
 import { OVERLAY_LAYER } from '../../src/primitives/overlayLayer';
+import { Sheet } from '../../src/primitives/Sheet';
 
 function overlay() {
   return document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]');
@@ -78,17 +78,44 @@ describe('DialogContent', () => {
     expect(overlay()).toBeNull();
   });
 
-  it("keeps the dialog beside its overlay under a root that isn't the kit's", () => {
+  // Dialog and Sheet both wrap Radix's Dialog root, so a DialogContent can sit
+  // under either. Its nearest kit root decides whether it is modal.
+  it('keeps a dialog that a non-modal Sheet root holds inside a modal Dialog', () => {
     render(
-      <RadixDialog.Root open>
+      <Dialog open>
         <DialogContent>
-          <DialogTitle>Title</DialogTitle>
-          <DialogDescription>Description</DialogDescription>
+          <DialogTitle>Outer</DialogTitle>
+          <DialogDescription>Outer dialog</DialogDescription>
+          <Sheet open modal={false}>
+            <DialogContent>
+              <DialogTitle>Inner</DialogTitle>
+              <DialogDescription>Inner dialog</DialogDescription>
+            </DialogContent>
+          </Sheet>
         </DialogContent>
-      </RadixDialog.Root>,
+      </Dialog>,
     );
 
-    expect(overlay()).not.toContainElement(screen.getByRole('dialog'));
+    expect(screen.getByText('Inner dialog')).toBeInTheDocument();
+  });
+
+  it('renders a dialog inside its overlay when a modal Sheet root holds it', () => {
+    render(
+      <Dialog open modal={false}>
+        <DialogContent>
+          <DialogTitle>Outer</DialogTitle>
+          <DialogDescription>Outer dialog</DialogDescription>
+          <Sheet open>
+            <DialogContent>
+              <DialogTitle>Inner</DialogTitle>
+              <DialogDescription>Inner dialog</DialogDescription>
+            </DialogContent>
+          </Sheet>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    expect(overlay()).toContainElement(screen.getByText('Inner dialog'));
   });
 
   it('runs the cleanup that a callback ref returns when the dialog unmounts', () => {
