@@ -3,16 +3,14 @@ import { XIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { Button } from './Button';
 import { cn } from '../utils/cn';
+import { ModalRootContext } from './modalRoot';
 import { OVERLAY_LAYER } from './overlayLayer';
-
-/** Whether the enclosing Dialog is modal; undefined outside a kit Dialog. */
-const DialogModalContext = React.createContext<boolean | undefined>(undefined);
 
 function Dialog({ modal = true, ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return (
-    <DialogModalContext.Provider value={modal}>
+    <ModalRootContext.Provider value={modal}>
       <DialogPrimitive.Root data-slot="dialog" modal={modal} {...props} />
-    </DialogModalContext.Provider>
+    </ModalRootContext.Provider>
   );
 }
 
@@ -55,19 +53,21 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
   /**
-   * Class names for the dimmed overlay behind the dialog. In a modal kit
-   * Dialog the overlay holds the dialog, so a z-index here moves the two
-   * together on the page.
+   * Class names for the dimmed overlay behind the dialog. In a modal dialog
+   * the overlay holds the dialog, so a z-index here moves the two together
+   * on the page, and opacity, display or visibility here apply to the dialog
+   * too. To drop the dimming, use `bg-transparent`.
    */
   overlayClassName?: string;
-  /** Style overrides for the dimmed overlay behind the dialog. */
+  /** Style overrides for the dimmed overlay behind the dialog (see `overlayClassName`). */
   overlayStyle?: React.CSSProperties;
 }) {
-  // In a modal kit Dialog the panel renders inside its overlay, so the two
-  // share one stacking context and the panel paints above its own backdrop
-  // whatever z-index it carries (see SheetContent). Outside a modal kit
-  // Dialog the panel stays the overlay's sibling.
-  const nested = React.useContext(DialogModalContext) === true;
+  // In a modal dialog the panel renders inside its overlay, so the two share
+  // one stacking context and the panel paints above its own backdrop
+  // whatever z-index it carries (see SheetContent). The nearest kit root,
+  // Dialog or Sheet, says whether the dialog is modal; a non-modal one has no
+  // overlay, so its panel stands on its own.
+  const nested = React.useContext(ModalRootContext) === true;
   const panel = (
     <DialogPrimitive.Content
       data-slot="dialog-content"

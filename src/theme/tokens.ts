@@ -512,22 +512,28 @@ export const breakpoints = {
  *     hexagonal map's tooltip.
  *
  * The overlays share one layer on purpose. Sheet, Dialog, Popover,
- * DropdownMenu, Select and Tooltip each open in a portal at the end of
- * <body>, so among them, at an equal z-index, the one opened last paints on
- * top: a Select opened inside a Dialog shows over the Dialog, and a Dialog
- * opened from a Popover shows over the Popover. Separate layers would break
- * one of those two cases. Two layers that open in the same render paint the
- * other way round, since React mounts the inner portal first: a Popover open
- * from a Dialog's first render paints under that Dialog. Layers that render
- * in place stack inside their parent instead, so the rule doesn't reach
- * them: the hexagonal map's tooltip renders inside the map, where a portaled
- * layer opened before it can still cover it, and a DropdownMenu submenu
+ * DropdownMenu, Select and Tooltip each open in a portal, a node added to
+ * <body>, and at an equal z-index the browser paints a later node over an
+ * earlier one. Opening one layer from another usually adds its portal last,
+ * so it paints on top: a Select opened inside a Dialog shows over the
+ * Dialog, and a Dialog opened from an open Popover shows over the Popover.
+ * Separate z-indexes would break one of those two cases. What decides is
+ * the portals' order in <body>, not the order people opened things in. Two
+ * layers that open in the same render add the inner portal first, so a
+ * Popover open in a Dialog's first render paints under that Dialog. A layer
+ * reopened before its close animation ends keeps its portal, and with it
+ * its old place: reopen a Sheet that is still closing over a Dialog opened
+ * since, and the Dialog paints over it. Layers that render in place stack
+ * inside their parent instead: the hexagonal map's tooltip renders inside
+ * the map, where a portaled layer can cover it, and a DropdownMenu submenu
  * renders inside its menu.
  *
- * A modal Sheet or Dialog renders its panel inside its dimmed overlay. The
- * panel's own z-index then orders it only against that backdrop, and the
- * overlay's z-index (`overlayClassName` or `overlayStyle`) places the pair
- * on the page.
+ * A modal Sheet or Dialog renders its panel inside its dimmed overlay, so
+ * the panel paints above its own backdrop whatever z-index it carries; the
+ * panel's z-index orders it only against that backdrop. The overlay's
+ * z-index (`overlayClassName` or `overlayStyle`) places the pair on the
+ * page, and the overlay's opacity, display and visibility apply to the
+ * panel too: to drop the dimming, give the overlay `bg-transparent`.
  *
  * tokens.css emits these as Tailwind's `--z-index-*` theme variables, so
  * `z-(--z-index-overlay)` and `z-overlay` work in markup on a site that

@@ -386,6 +386,46 @@ describe('a modal Sheet or Dialog under real clicks', () => {
     },
   );
 
+  // The panel renders inside its overlay, so hiding the overlay would hide
+  // the panel too; a transparent background is the documented way to drop
+  // the dimming.
+  it.each(['sheet', 'dialog'] as const)(
+    'drops the dimming behind a %s with a transparent overlay and keeps it working',
+    async (kind) => {
+      renderInShell(
+        kind === 'sheet' ? (
+          <Sheet defaultOpen>
+            <SheetContent side="right" overlayClassName="bg-transparent">
+              <SheetTitle>Filters</SheetTitle>
+              <SheetDescription>Choose what the chart shows.</SheetDescription>
+            </SheetContent>
+          </Sheet>
+        ) : (
+          <Dialog defaultOpen>
+            <DialogContent overlayClassName="bg-transparent">
+              <DialogTitle>Share</DialogTitle>
+              <DialogDescription>Copy a link to this page.</DialogDescription>
+            </DialogContent>
+          </Dialog>
+        ),
+      );
+      await settle();
+      const backdrop = document.querySelector<HTMLElement>(`[data-slot="${kind}-overlay"]`)!;
+      expect(getComputedStyle(backdrop).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      const panel = screen.getByRole('dialog');
+      expectOnTop(panel);
+      expectOnTop(within(panel).getByRole('button', { name: 'Close' }));
+
+      await userEvent.click(within(panel).getByText(/Choose what|Copy a link/));
+      await settle();
+      expect(screen.getByRole('dialog')).toBe(panel);
+
+      await userEvent.click(backdrop, { position: { x: 10, y: 10 } });
+      await settle();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    },
+  );
+
   it("scrolls the mobile menu's links with the wheel and keeps the page behind it still", async () => {
     // A short phone, so the menu's links overflow the list that holds them.
     await page.viewport(375, 420);

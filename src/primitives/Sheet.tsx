@@ -2,16 +2,14 @@ import * as React from 'react';
 import { XIcon } from 'lucide-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
 import { cn } from '../utils/cn';
+import { ModalRootContext } from './modalRoot';
 import { OVERLAY_LAYER } from './overlayLayer';
-
-/** Whether the enclosing Sheet is modal; undefined outside a kit Sheet. */
-const SheetModalContext = React.createContext<boolean | undefined>(undefined);
 
 function Sheet({ modal = true, ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return (
-    <SheetModalContext.Provider value={modal}>
+    <ModalRootContext.Provider value={modal}>
       <SheetPrimitive.Root data-slot="sheet" modal={modal} {...props} />
-    </SheetModalContext.Provider>
+    </ModalRootContext.Provider>
   );
 }
 
@@ -56,22 +54,23 @@ function SheetContent({
   side?: 'top' | 'right' | 'bottom' | 'left';
   showCloseButton?: boolean;
   /**
-   * Class names for the dimmed overlay behind the sheet. In a modal kit
-   * Sheet the overlay holds the sheet, so a z-index here moves the two
-   * together on the page.
+   * Class names for the dimmed overlay behind the sheet. In a modal sheet
+   * the overlay holds the sheet, so a z-index here moves the two together on
+   * the page, and opacity, display or visibility here apply to the sheet
+   * too. To drop the dimming, use `bg-transparent`.
    */
   overlayClassName?: string;
-  /** Style overrides for the dimmed overlay behind the sheet. */
+  /** Style overrides for the dimmed overlay behind the sheet (see `overlayClassName`). */
   overlayStyle?: React.CSSProperties;
 }) {
-  // In a modal kit Sheet the panel renders inside its overlay, as in Radix's
+  // In a modal sheet the panel renders inside its overlay, as in Radix's
   // scrollable-overlay composition. The two then share one stacking context:
   // the panel paints above its own backdrop whatever z-index it carries,
   // through media queries, class changes and a reopen mid-exit, and the
-  // overlay's z-index places the pair on the page. A non-modal Sheet has no
-  // overlay (Radix renders none), and outside a kit Sheet the modal setting
-  // is unknown, so there the panel stays the overlay's sibling.
-  const nested = React.useContext(SheetModalContext) === true;
+  // overlay's z-index places the pair on the page. The nearest kit root,
+  // Sheet or Dialog, says whether the sheet is modal. A non-modal one has no
+  // overlay (Radix renders none), so its panel stands on its own.
+  const nested = React.useContext(ModalRootContext) === true;
   const panel = (
     <SheetPrimitive.Content
       data-slot="sheet-content"
