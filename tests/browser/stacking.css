@@ -7,3 +7,8 @@
 @import "tailwindcss" source(none);
 @import "../../src/theme/tokens.css";
 @source "./";
+
+/* A site's own class for a sheet's overlay, outside Tailwind's layers. */
+.test-overlay-z-900 {
+  z-index: 900;
+}

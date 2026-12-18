@@ -1,5 +1,5 @@
 import { createRef } from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import {
   Dialog,
@@ -41,5 +41,23 @@ describe('DialogContent', () => {
 
     expect(overlay().style.zIndex).toBe('1001');
     expect(ref.current).toBe(screen.getByRole('dialog'));
+  });
+
+  it('runs the cleanup that a callback ref returns when the dialog unmounts', () => {
+    const cleanupRef = vi.fn();
+    const ref = vi.fn(() => cleanupRef);
+    const { unmount } = render(
+      <Dialog open>
+        <DialogContent ref={ref}>
+          <DialogTitle>Title</DialogTitle>
+          <DialogDescription>Description</DialogDescription>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    expect(ref).toHaveBeenCalledWith(screen.getByRole('dialog'));
+    unmount();
+    expect(cleanupRef).toHaveBeenCalledTimes(1);
+    expect(ref).not.toHaveBeenCalledWith(null);
   });
 });

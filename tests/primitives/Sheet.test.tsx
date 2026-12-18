@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../../src/primitives/Sheet';
 
@@ -86,5 +86,23 @@ describe('SheetContent', () => {
     );
 
     expect(node).toBe(screen.getByRole('dialog'));
+  });
+
+  it('runs the cleanup that a callback ref returns when the sheet unmounts', () => {
+    const cleanupRef = vi.fn();
+    const ref = vi.fn(() => cleanupRef);
+    const { unmount } = render(
+      <Sheet open>
+        <SheetContent ref={ref}>
+          <SheetTitle>Title</SheetTitle>
+          <SheetDescription>Description</SheetDescription>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    expect(ref).toHaveBeenCalledWith(screen.getByRole('dialog'));
+    unmount();
+    expect(cleanupRef).toHaveBeenCalledTimes(1);
+    expect(ref).not.toHaveBeenCalledWith(null);
   });
 });
