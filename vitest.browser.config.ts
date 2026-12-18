@@ -11,6 +11,13 @@ const setReducedMotion: BrowserCommand<['reduce' | 'no-preference']> = async (ct
   await ctx.page.emulateMedia({ reducedMotion: value });
 };
 
+// Turns the mouse wheel at the pointer's current position, as a person
+// scrolling does (move the pointer first with userEvent.hover).
+const wheel: BrowserCommand<[deltaY: number]> = async (ctx, deltaY) => {
+  if (ctx.provider.name !== 'playwright') throw new Error('wheel needs Playwright');
+  await ctx.page.mouse.wheel(0, deltaY);
+};
+
 // Tests that need a real layout engine (hit-testing, stacking order) run in
 // headless Chromium with the kit's compiled Tailwind CSS, which jsdom has
 // neither of. Run with `bun run test:browser`; the first run on a machine
@@ -32,7 +39,7 @@ export default defineConfig({
       // instant, so a test can measure where a layer ends up. Tests that
       // need the animations turn it off with commands.setReducedMotion.
       instances: [{ browser: 'chromium', context: { reducedMotion: 'reduce' } }],
-      commands: { setReducedMotion },
+      commands: { setReducedMotion, wheel },
     },
   },
 });

@@ -386,6 +386,31 @@ describe('a modal Sheet or Dialog under real clicks', () => {
     },
   );
 
+  it("scrolls the mobile menu's links with the wheel and keeps the page behind it still", async () => {
+    // A short phone, so the menu's links overflow the list that holds them.
+    await page.viewport(375, 420);
+    renderInShell(<div style={{ height: 3000 }}>Long page</div>);
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle navigation' }));
+    await settle();
+    const menu = screen.getByRole('dialog');
+    const list = within(menu)
+      .getByRole('link', { name: 'Donate' })
+      .closest<HTMLElement>('div[style*="overflow-y: auto"]')!;
+    expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+
+    await userEvent.hover(within(list).getAllByRole('link')[0]);
+    await commands.wheel(400);
+    await wait(100);
+    expect(list.scrollTop).toBeGreaterThan(0);
+
+    // The backdrop, left of the menu: the page under it must not scroll.
+    const backdrop = document.querySelector<HTMLElement>('[data-slot="sheet-overlay"]')!;
+    await userEvent.hover(backdrop, { position: { x: 20, y: 300 } });
+    await commands.wheel(400);
+    await wait(100);
+    expect(window.scrollY).toBe(0);
+  });
+
   it("closes the shell's mobile menu from its Close button", async () => {
     renderInShell(null);
     await userEvent.click(screen.getByRole('button', { name: 'Toggle navigation' }));
