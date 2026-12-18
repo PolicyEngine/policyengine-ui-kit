@@ -1,3 +1,10 @@
+## [0.15.1] - 2026-12-18
+
+### Fixed
+
+- The Tools menu parity check now reads the main app's label and URL from policyengine.org's website header only. app-v2 deleted the calculator's pages on 2026-12-16, and with them the `MAIN_APP_LABEL` the check also read, so the check failed on every run.
+
+
 ## [0.15.0] - 2026-11-24
 
 ### Added
