@@ -502,6 +502,50 @@ export const breakpoints = {
   "2xl": "96rem",
 } as const;
 
+/**
+ * Page-level stacking order. Every kit layer that draws over the page takes
+ * its z-index from this scale:
+ *
+ *   - `header`: PolicyEngineShell's sticky header, above page content.
+ *   - `overlay`: every layer that opens over the page, above the header:
+ *     Sheet and Dialog, Popover, DropdownMenu, Select, Tooltip and the
+ *     hexagonal map's tooltip.
+ *
+ * The overlays share one layer on purpose. Sheet, Dialog, Popover,
+ * DropdownMenu, Select and Tooltip each open in a portal, a node added to
+ * <body>, and at an equal z-index the browser paints a later node over an
+ * earlier one. Opening one layer from another usually adds its portal last,
+ * so it paints on top: a Select opened inside a Dialog shows over the
+ * Dialog, and a Dialog opened from an open Popover shows over the Popover.
+ * Separate z-indexes would break one of those two cases. What decides is
+ * the portals' order in <body>, not the order people opened things in. Two
+ * layers that open in the same render add the inner portal first, so a
+ * Popover open in a Dialog's first render paints under that Dialog. A layer
+ * reopened before its close animation ends keeps its portal, and with it
+ * its old place: reopen a Sheet that is still closing over a Dialog opened
+ * since, and the Dialog paints over it. Layers that render in place stack
+ * inside their parent instead: the hexagonal map's tooltip renders inside
+ * the map, where a portaled layer can cover it, and a DropdownMenu submenu
+ * renders inside its menu.
+ *
+ * A modal Sheet or Dialog renders its panel inside its dimmed overlay, so
+ * the panel paints above its own backdrop whatever z-index it carries; the
+ * panel's z-index orders it only against that backdrop. The overlay's
+ * z-index (`overlayClassName` or `overlayStyle`) places the pair on the
+ * page, and the overlay's opacity, display and visibility apply to the
+ * panel too: to drop the dimming, give the overlay `bg-transparent`.
+ *
+ * tokens.css emits these as Tailwind's `--z-index-*` theme variables, so
+ * `z-(--z-index-overlay)` and `z-overlay` work in markup on a site that
+ * imports theme.css. Kit components use `z-[var(--z-index-overlay,1100)]`
+ * (src/primitives/overlayLayer.ts), which falls back to the scale's value
+ * on a site without it.
+ */
+export const zIndex = {
+  header: 1000,
+  overlay: 1100,
+} as const;
+
 // ---------- Re-exports / convenience aggregates ----------
 
 function flatten(sections: CssSection[]): CssDeclarations {
@@ -606,6 +650,7 @@ export const tokens = {
   radius,
   namedSpacing,
   breakpoints,
+  zIndex,
 } as const;
 
 // ---------- Contrast metadata ----------

@@ -1,0 +1,6 @@
+/* A site that scans the kit's built JS with its own Tailwind and imports
+   @policyengine/ui-kit/styles.css, but not theme.css, so none of theme.css's
+   @theme variables reach its CSS (run `bun run build` first). */
+@import "tailwindcss" source(none);
+@import "../../dist/styles.css";
+@source "../../dist/**/*.js";

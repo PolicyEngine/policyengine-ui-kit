@@ -7,6 +7,7 @@ import { MapDownloadButton } from './MapDownloadButton';
 import { ColorBar } from './ColorBar';
 import { MAP_TOOLTIP_SHADOW } from './constants';
 import { cn } from '../utils/cn';
+import { OVERLAY_LAYER } from '../primitives/overlayLayer';
 
 export interface HexagonalMapProps {
   data: HexMapDataPoint[];
@@ -167,7 +168,7 @@ export function HexagonalMap({
       {/* Tooltip */}
       {tooltipInfo && (
         <div
-          className="fixed z-50 pointer-events-none"
+          className={`fixed pointer-events-none ${OVERLAY_LAYER}`}
           style={{
             left: tooltipInfo.x + 12,
             top: tooltipInfo.y - 8,

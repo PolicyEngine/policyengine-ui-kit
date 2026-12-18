@@ -21,6 +21,7 @@ export {
   themeInline,
   tokens,
   typography,
+  zIndex,
 } from "./tokens";
 
 export type { ContrastPair, CssSection } from "./tokens";

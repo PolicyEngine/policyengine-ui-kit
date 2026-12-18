@@ -25,6 +25,7 @@ import {
   semanticFills,
   themeInlineSectionsExport,
   typography,
+  zIndex,
   type CssSection,
 } from "../src/theme/tokens";
 
@@ -228,6 +229,11 @@ function brandPaletteBlock(): string {
   declarations.push("/* Breakpoints */");
   for (const [name, value] of Object.entries(breakpoints)) {
     declarations.push(`--breakpoint-${name}: ${value};`);
+  }
+  declarations.push("");
+  declarations.push("/* Stacking order: the sticky header, then every overlay over it */");
+  for (const [name, value] of Object.entries(zIndex)) {
+    declarations.push(`--z-index-${name}: ${value};`);
   }
 
   const lines = [

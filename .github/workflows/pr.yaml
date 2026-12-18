@@ -40,3 +40,11 @@ jobs:
 
       - name: Run tests
         run: bun run test
+
+      # Stacking and hit-testing tests (tests/browser/) need a real browser
+      # with the kit's compiled CSS.
+      - name: Install Chromium for browser tests
+        run: bunx playwright install --with-deps --only-shell chromium
+
+      - name: Run browser tests
+        run: bun run test:browser
