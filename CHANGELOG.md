@@ -1,3 +1,18 @@
+## [0.16.0] - 2026-12-18
+
+### Added
+
+- Add a z-index scale: `zIndex` (`header: 1000`, `overlay: 1100`), exported from the package root (`import { zIndex } from '@policyengine/ui-kit'`), and the Tailwind theme variables `--z-index-header` and `--z-index-overlay`, which also give the `z-header` and `z-overlay` utilities. `DialogContent` now takes `overlayClassName` and `overlayStyle` for its dimmed overlay, as `SheetContent` does.
+
+### Changed
+
+- A modal `SheetContent` or `DialogContent` now renders its panel inside its dimmed overlay, so the two share one stacking context and fade together as they open and close. A z-index set on the panel (`className` or `style`) now orders it only against its own backdrop; to move a modal sheet or dialog against the rest of the page, set the z-index on the overlay with `overlayClassName` or `overlayStyle`. The overlay's opacity, display and visibility now apply to the panel too, so hiding the overlay (`hidden`, `opacity-0`) hides the sheet or dialog with it; to drop the dimming, use `overlayClassName="bg-transparent"`. A non-modal sheet or dialog has no overlay and keeps its panel on its own, as before.
+
+### Fixed
+
+- Sheets, dialogs, popovers, dropdown menus, selects, tooltips and the hexagonal map's tooltip now draw above `PolicyEngineShell`'s sticky header. They sat at Tailwind's `z-50`, under the header's z-index of 1000, so one opened beside the shell could hide its close button, options or text under the header, and a modal left the header undimmed. They now share one overlay layer at 1100, and fall back to 1100 on a site that imports `styles.css` without `theme.css`. Layers that open in a portal still stack in the order their portals join the page, so a select opened inside a dialog draws over the dialog; the map's tooltip and dropdown submenus render in place and stack inside their parent. The mobile header menu, which 0.13.0 lifted with a one-off z-index of 1001, now uses the same layer. A modal sheet or dialog now always draws above its own dimmed backdrop, even when reopened while it closes. `SheetOverlay` and `DialogOverlay` sit at 1100 too, so a panel built beside one by hand needs a z-index of `zIndex.overlay` (1100) to stay above it; on a site that imports `theme.css`, the `z-overlay` utility gives the same. A site with its own layers between 50 and 1100 should check how they stack against the kit's.
+
+
 ## [0.15.1] - 2026-12-18
 
 ### Fixed
