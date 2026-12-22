@@ -1,3 +1,10 @@
+## [0.16.1] - 2026-12-22
+
+### Changed
+
+- The header's country menu now opens the other country's page without the current page's query string and fragment. `getPolicyEngineCountrySwitchUrl` still adds them when they're passed in.
+
+
 ## [0.16.0] - 2026-12-18
 
 ### Added
