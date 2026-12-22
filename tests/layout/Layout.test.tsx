@@ -63,7 +63,18 @@ describe('PolicyEngine shell components', () => {
     expect(navItems.some((item) => item.label === 'Python')).toBe(false);
   });
 
-  it('preserves the current route when building country switch URLs', () => {
+  it('leaves the current query string and fragment out of country switch URLs', () => {
+    window.history.replaceState(null, '', '/us/calculator/results?income=1#chart');
+    try {
+      expect(getPolicyEngineCountrySwitchUrl('uk')).toBe(
+        'https://policyengine.org/uk/calculator/results',
+      );
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('adds a query string and fragment to country switch URLs when given', () => {
     expect(
       getPolicyEngineCountrySwitchUrl('uk', {
         pathname: '/us/california-wealth-tax/results',
