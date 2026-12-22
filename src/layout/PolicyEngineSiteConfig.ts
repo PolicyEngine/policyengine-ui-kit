@@ -30,18 +30,26 @@ export interface PolicyEngineCountrySwitchUrlOptions {
   baseUrl?: string;
   countries?: CountryConfig[];
   pathname?: string;
+  /** Query string to add to the other country's page. Left out by default. */
   search?: string;
+  /** Fragment to add to the other country's page. Left out by default. */
   hash?: string;
 }
 
+/**
+ * The same page for another country, or that country's home page if the path
+ * doesn't start with a country. The current query string and fragment stay
+ * behind: they are this page's settings, and only a caller that knows the other
+ * page reads them should pass them on.
+ */
 export function getPolicyEngineCountrySwitchUrl(
   country: PolicyEngineCountryId,
   {
     baseUrl = DEFAULT_POLICYENGINE_BASE_URL,
     countries = policyEngineCountries,
     pathname = typeof window !== 'undefined' ? window.location.pathname : '',
-    search = typeof window !== 'undefined' ? window.location.search : '',
-    hash = typeof window !== 'undefined' ? window.location.hash : '',
+    search = '',
+    hash = '',
   }: PolicyEngineCountrySwitchUrlOptions = {},
 ) {
   const countryIds = new Set(countries.map(({ id }) => id));
