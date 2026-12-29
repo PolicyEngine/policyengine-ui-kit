@@ -1,6 +1,6 @@
-import '@vitest/browser/context';
+import 'vitest/browser';
 
-declare module '@vitest/browser/context' {
+declare module 'vitest/browser' {
   interface BrowserCommands {
     /** Set the browser's reduced-motion preference (see vitest.browser.config.ts). */
     setReducedMotion: (value: 'reduce' | 'no-preference') => Promise<void>;

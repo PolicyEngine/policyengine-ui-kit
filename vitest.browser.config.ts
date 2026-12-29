@@ -1,3 +1,4 @@
+import { playwright } from '@vitest/browser-playwright';
 import { resolve } from 'path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -33,12 +34,12 @@ export default defineConfig({
     include: ['tests/**/*.browser.test.tsx'],
     browser: {
       enabled: true,
-      provider: 'playwright',
       headless: true,
       // The kit's reduced-motion rule makes the slide and fade animations
       // instant, so a test can measure where a layer ends up. Tests that
       // need the animations turn it off with commands.setReducedMotion.
-      instances: [{ browser: 'chromium', context: { reducedMotion: 'reduce' } }],
+      provider: playwright({ contextOptions: { reducedMotion: 'reduce' } }),
+      instances: [{ browser: 'chromium' }],
       commands: { setReducedMotion, wheel },
     },
   },

@@ -36,6 +36,10 @@ export default defineConfig({
     },
   },
   build: {
+    // Keep Vite 6's browser range, since sites load this code as it is, and its
+    // CSS minifier: Vite 8's own can drop one rule of a vendor-prefixed pair.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+    cssMinify: 'esbuild',
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
@@ -59,7 +63,7 @@ export default defineConfig({
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'js' : 'cjs'}`,
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: [
         'react',
         'react-dom',

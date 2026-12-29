@@ -12,6 +12,9 @@ export default defineConfig({
     },
   },
   build: {
+    // The same as in vite.config.ts.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
+    cssMinify: 'esbuild',
     outDir: resolve(__dirname, 'demo-dist'),
     emptyOutDir: true,
   },
