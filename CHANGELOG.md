@@ -1,3 +1,10 @@
+## [0.16.2] - 2026-12-29
+
+### Changed
+
+- The kit now builds with Vite 8 and runs its tests with Vitest 5, with no changes needed in your app.
+
+
 ## [0.16.1] - 2026-12-22
 
 ### Changed
