@@ -34,14 +34,11 @@ export default defineConfig({
     include: ['tests/**/*.browser.test.tsx'],
     browser: {
       enabled: true,
-      provider: playwright({
-        launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
-        contextOptions: { reducedMotion: 'reduce' },
-      }),
       headless: true,
       // The kit's reduced-motion rule makes the slide and fade animations
       // instant, so a test can measure where a layer ends up. Tests that
       // need the animations turn it off with commands.setReducedMotion.
+      provider: playwright({ contextOptions: { reducedMotion: 'reduce' } }),
       instances: [{ browser: 'chromium' }],
       commands: { setReducedMotion, wheel },
     },

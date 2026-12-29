@@ -36,9 +36,10 @@ export default defineConfig({
     },
   },
   build: {
-    // Keep Vite 6's CSS minifier and browser targets for vendor prefixes.
+    // Keep Vite 6's browser range and CSS minifier: Vite 8's own drops some
+    // vendor-prefixed rules, and sites load this code as it is.
+    target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
     cssMinify: 'esbuild',
-    cssTarget: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
