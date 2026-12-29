@@ -12,8 +12,7 @@ export default defineConfig({
     },
   },
   build: {
-    // Keep Vite 6's browser range and CSS minifier: Vite 8's own drops some
-    // vendor-prefixed rules.
+    // The same as in vite.config.ts.
     target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
     cssMinify: 'esbuild',
     outDir: resolve(__dirname, 'demo-dist'),
