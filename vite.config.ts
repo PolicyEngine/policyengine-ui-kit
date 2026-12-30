@@ -43,6 +43,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
+        theme: resolve(__dirname, 'src/theme/index.ts'),
         primitives: resolve(__dirname, 'src/primitives/index.ts'),
         charts: resolve(__dirname, 'src/charts/index.ts'),
         visualization: resolve(__dirname, 'src/visualization/index.ts'),

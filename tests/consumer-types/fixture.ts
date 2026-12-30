@@ -218,3 +218,7 @@ export type _SmokeTest =
   | typeof Badge2
   | typeof Container2
   | typeof ChartContainer2;
+
+import { zIndex } from "@policyengine/ui-kit/tokens";
+
+export const tokenLayers: { header: number; overlay: number } = zIndex;
