@@ -104,7 +104,10 @@ const US_TOOLS = [
 ];
 
 const UK_TOOLS = [
+  ['Autumn Budget 2026 dashboard', 'autumn-budget-2026'],
   ['Marriage calculator', 'marriage'],
+  ['Milburn review dashboard', 'milburn-review'],
+  ['Scottish Budget 2027-28 dashboard', 'scottish-budget-2027-28'],
   ['Student loan calculator', 'uk-student-loan-calculator'],
   ['UK CliffWatch', 'uk-cliff-watch'],
 ];
@@ -169,7 +172,9 @@ describe('PolicyEngine Tools menu', () => {
 
   it('builds links on a custom base URL and app URL', () => {
     expect(
-      getPolicyEngineTools('uk', 'https://staging.policyengine.org//')[2],
+      getPolicyEngineTools('uk', 'https://staging.policyengine.org//').find(
+        (tool) => tool.slug === 'uk-cliff-watch',
+      ),
     ).toEqual({
       slug: 'uk-cliff-watch',
       label: 'UK CliffWatch',

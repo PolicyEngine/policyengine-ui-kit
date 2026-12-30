@@ -155,7 +155,10 @@ describe('PolicyEngineHeader Tools menu', () => {
         .map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
       ['PolicyEngine app', 'https://app.policyengine.org/uk'],
+      ['Autumn Budget 2026 dashboard', 'https://policyengine.org/uk/autumn-budget-2026'],
       ['Marriage calculator', 'https://policyengine.org/uk/marriage'],
+      ['Milburn review dashboard', 'https://policyengine.org/uk/milburn-review'],
+      ['Scottish Budget 2027-28 dashboard', 'https://policyengine.org/uk/scottish-budget-2027-28'],
       ['Student loan calculator', 'https://policyengine.org/uk/uk-student-loan-calculator'],
       ['UK CliffWatch', 'https://policyengine.org/uk/uk-cliff-watch'],
     ]);
@@ -254,7 +257,14 @@ describe('PolicyEngineHeader Tools menu', () => {
     const menu = await openMobileMenu();
     expect(mobileGroupRows(menu, 'Tools')).toEqual([
       ['PolicyEngine app', 'https://app.policyengine.org/uk', false],
+      ['Autumn Budget 2026 dashboard', 'https://policyengine.org/uk/autumn-budget-2026', false],
       ['Marriage calculator', 'https://policyengine.org/uk/marriage', false],
+      ['Milburn review dashboard', 'https://policyengine.org/uk/milburn-review', false],
+      [
+        'Scottish Budget 2027-28 dashboard',
+        'https://policyengine.org/uk/scottish-budget-2027-28',
+        false,
+      ],
       [
         'Student loan calculator',
         'https://policyengine.org/uk/uk-student-loan-calculator',

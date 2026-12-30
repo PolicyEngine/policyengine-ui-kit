@@ -1,7 +1,6 @@
 /**
- * A tool listed in the PolicyEngine header's Tools menu: a calculator that
- * works for any household under current law. Research about one policy, bill
- * or event stays out of the menu, however interactive it is.
+ * The PolicyEngine header's Tools menu includes calculators and dashboards
+ * about specific policies, bills or events.
  *
  * Each tool is its own zone on policyengine.org at `/<country>/<slug>`, so a
  * link to one must be a full page load, never a client-side transition.
@@ -52,7 +51,10 @@ export const policyEngineTools: Readonly<
     { slug: 'tanf-calculator', label: 'TANF calculator' },
   ]),
   uk: freezeTools([
+    { slug: 'autumn-budget-2026', label: 'Autumn Budget 2026 dashboard' },
     { slug: 'marriage', label: 'Marriage calculator' },
+    { slug: 'milburn-review', label: 'Milburn review dashboard' },
+    { slug: 'scottish-budget-2027-28', label: 'Scottish Budget 2027-28 dashboard' },
     { slug: 'uk-student-loan-calculator', label: 'Student loan calculator' },
     { slug: 'uk-cliff-watch', label: 'UK CliffWatch' },
   ]),
