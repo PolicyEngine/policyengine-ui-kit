@@ -1,3 +1,11 @@
+## [0.16.3] - 2026-12-30
+
+### Fixed
+
+- You can now load design tokens from `@policyengine/ui-kit/tokens` with either `import` or `require()`.
+- The UK Tools menu now links to the Autumn Budget 2026, Milburn review and Scottish Budget 2027-28 dashboards.
+
+
 ## [0.16.2] - 2026-12-29
 
 ### Changed
